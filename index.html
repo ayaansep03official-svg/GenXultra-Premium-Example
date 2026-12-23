@@ -137,6 +137,18 @@ body{letter-spacing:.005em}
 }
 
 
+/* Subtle luxury parallax backgrounds */
+.hero,.intro-image,.feature-photo{
+  background-position:center calc(50% + var(--parallax-y,0px));
+  background-repeat:no-repeat;
+}
+.hero{background-size:cover}
+.intro-image,.feature-photo{background-size:cover}
+@media(prefers-reduced-motion:reduce),(pointer:coarse){
+  .hero,.intro-image,.feature-photo{background-position:center center!important}
+}
+
+
 /* Luxury section-to-section page transition */
 .page-transition{
   position:fixed;inset:0;z-index:9000;pointer-events:none;
@@ -231,6 +243,35 @@ if(window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
       card.style.setProperty('--tilt-y','0deg');
     });
   });
+}
+
+
+// Subtle scroll parallax for large editorial background images.
+const parallaxItems=[...document.querySelectorAll('.hero,.intro-image,.feature-photo')];
+const parallaxAllowed=!window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+  window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+if(parallaxAllowed && parallaxItems.length){
+  let parallaxTicking=false;
+  const updateParallax=()=>{
+    const viewportHeight=window.innerHeight;
+    parallaxItems.forEach(item=>{
+      const rect=item.getBoundingClientRect();
+      if(rect.bottom<0 || rect.top>viewportHeight) return;
+      const distance=(rect.top+rect.height/2-viewportHeight/2);
+      const offset=Math.max(-65,Math.min(65,distance*-0.12));
+      item.style.setProperty('--parallax-y',offset.toFixed(1)+'px');
+    });
+    parallaxTicking=false;
+  };
+  const requestParallax=()=>{
+    if(!parallaxTicking){
+      window.requestAnimationFrame(updateParallax);
+      parallaxTicking=true;
+    }
+  };
+  window.addEventListener('scroll',requestParallax,{passive:true});
+  window.addEventListener('resize',requestParallax);
+  updateParallax();
 }
 
 
