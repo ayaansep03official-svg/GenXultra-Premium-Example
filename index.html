@@ -136,6 +136,36 @@ body{letter-spacing:.005em}
   .project.tilt-card img,.project.tilt-card:hover img{transform:none!important}
 }
 
+
+/* Luxury section-to-section page transition */
+.page-transition{
+  position:fixed;inset:0;z-index:9000;pointer-events:none;
+  display:grid;place-items:center;background:#10110f;
+  clip-path:inset(0 0 100% 0);
+  transition:clip-path .48s cubic-bezier(.76,0,.24,1);
+}
+.page-transition::before,.page-transition::after{
+  content:"";position:absolute;left:8%;right:8%;height:1px;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  opacity:0;transition:opacity .22s ease .12s;
+}
+.page-transition::before{top:35%}.page-transition::after{bottom:35%}
+.page-transition-mark{
+  color:var(--text);font:clamp(1.7rem,5vw,3rem) 'Playfair Display',serif;
+  letter-spacing:.24em;opacity:0;transform:translateY(12px);
+  transition:opacity .22s ease .12s,transform .35s ease .12s;
+}
+.page-transition-mark span{color:var(--accent)}
+.page-transition.covering{clip-path:inset(0 0 0 0)}
+.page-transition.covering::before,.page-transition.covering::after{opacity:1}
+.page-transition.covering .page-transition-mark{opacity:1;transform:translateY(0)}
+.page-transition.releasing{clip-path:inset(0 0 100% 0);transition-duration:.58s}
+.page-transition.releasing::before,.page-transition.releasing::after,
+.page-transition.releasing .page-transition-mark{opacity:0}
+@media(prefers-reduced-motion:reduce){
+  .page-transition{display:none!important;transition:none!important}
+}
+
 /* Luxury first-entry intro */
 .intro-loader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#10110f;visibility:visible;opacity:1;transition:opacity .85s cubic-bezier(.76,0,.24,1),visibility .85s}
 .intro-loader::before,.intro-loader::after{content:"";position:absolute;left:0;width:100%;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);transform:scaleX(0);animation:loaderLine 1.1s .15s ease forwards}
@@ -159,6 +189,7 @@ body.page-enter .nav,body.page-enter main,body.page-enter .topbar,body.page-ente
 </style>
 </head>
 <body class="page-enter">
+<div class="page-transition" id="pageTransition" aria-hidden="true"><div class="page-transition-mark">AURELIA<span>.</span></div></div>
 <div class="intro-loader" id="introLoader" aria-label="Aurelia website loading">
   <div class="loader-inner"><span class="loader-kicker">A considered experience</span><div class="loader-brand">AURELIA<span>.</span></div><span class="loader-caption">Elevated business experiences</span></div>
 </div>
@@ -198,6 +229,34 @@ if(window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
     card.addEventListener('pointerleave',()=>{
       card.style.setProperty('--tilt-x','0deg');
       card.style.setProperty('--tilt-y','0deg');
+    });
+  });
+}
+
+
+// Elegant curtain transition for in-page navigation.
+const pageTransition=document.getElementById('pageTransition');
+let transitionBusy=false;
+if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  document.querySelectorAll('a[href^="#"]').forEach(link=>{
+    link.addEventListener('click',event=>{
+      const hash=link.getAttribute('href');
+      const target=document.querySelector(hash);
+      if(!target || transitionBusy) return;
+      event.preventDefault();
+      if(location.hash!==hash) history.pushState(null,'',hash);
+      transitionBusy=true;
+      pageTransition.classList.remove('releasing');
+      pageTransition.classList.add('covering');
+      window.setTimeout(()=>{
+        target.scrollIntoView({behavior:'auto',block:'start'});
+        pageTransition.classList.remove('covering');
+        pageTransition.classList.add('releasing');
+        window.setTimeout(()=>{
+          pageTransition.classList.remove('releasing');
+          transitionBusy=false;
+        },620);
+      },500);
     });
   });
 }
