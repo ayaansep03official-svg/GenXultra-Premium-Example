@@ -110,9 +110,33 @@ body{letter-spacing:.005em}
 .nav-inner{height:72px}.links{gap:0}.hero{min-height:720px;background-position:60% center}.hero:after{inset:10px}.hero-content{padding:100px 0 90px}.hero h1{font-size:clamp(4rem,17vw,6.2rem)}.hero-note{margin-top:55px;line-height:2}.scroll-cue{bottom:22px}.trust-row{grid-template-columns:1fr 1fr}.section{padding:82px 0}.intro-image{min-height:430px}.service-grid{grid-template-columns:1fr}.service-card{border-right:0;border-bottom:1px solid var(--line);min-height:0;padding:30px 22px}.service-card:last-child{border-bottom:0}.service-card h3{margin:25px 0 12px}.feature-photo{height:400px}.project-grid{grid-template-columns:1fr}.project-stack{grid-template-columns:1fr}.project,.project img,.project-stack .project,.project-stack .project img{min-height:260px}.project-label h3{font-size:1.55rem}.process-grid{grid-template-columns:1fr 1fr}.process-step{padding:25px 18px;border-bottom:1px solid var(--line)}.process-step:nth-child(2){border-right:0}.process-step:nth-child(3),.process-step:nth-child(4){border-bottom:0}.process-step h3{margin:25px 0 10px}.faq-layout{grid-template-columns:1fr;gap:20px}.faq-list summary{font-size:1.1rem}.contact-grid{grid-template-columns:1fr}
 }
 
+
+/* Luxury first-entry intro */
+.intro-loader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#10110f;visibility:visible;opacity:1;transition:opacity .85s cubic-bezier(.76,0,.24,1),visibility .85s}
+.intro-loader::before,.intro-loader::after{content:"";position:absolute;left:0;width:100%;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);transform:scaleX(0);animation:loaderLine 1.1s .15s ease forwards}
+.intro-loader::before{top:34%}.intro-loader::after{bottom:34%;animation-delay:.35s}
+.loader-inner{text-align:center;animation:loaderBrand 1s ease both}
+.loader-kicker{display:block;color:var(--accent);font-size:.62rem;letter-spacing:.42em;text-transform:uppercase;margin-bottom:20px;opacity:0;animation:loaderText .7s .2s ease forwards}
+.loader-brand{font:clamp(2.6rem,8vw,5.2rem)/1 'Playfair Display',serif;letter-spacing:.22em;color:var(--text);padding-left:.22em}
+.loader-brand span{color:var(--accent)}
+.loader-caption{display:block;margin-top:18px;color:var(--muted);font-size:.62rem;letter-spacing:.3em;text-transform:uppercase;opacity:0;animation:loaderText .7s .45s ease forwards}
+.intro-loader.leaving{opacity:0;visibility:hidden;pointer-events:none}
+body.page-enter .nav,body.page-enter main,body.page-enter .topbar,body.page-enter .footer{animation:pageArrive .9s .15s both}
+.hero-content .eyebrow,.hero-content h1,.hero-content p,.hero-content .hero-actions,.hero-content .hero-note{animation:heroArrive .85s both}
+.hero-content h1{animation-delay:.12s}.hero-content p{animation-delay:.24s}.hero-content .hero-actions{animation-delay:.36s}.hero-content .hero-note{animation-delay:.48s}
+@keyframes loaderLine{to{transform:scaleX(1)}}
+@keyframes loaderBrand{from{opacity:0;transform:translateY(18px);letter-spacing:.34em}to{opacity:1;transform:translateY(0);letter-spacing:normal}}
+@keyframes loaderText{to{opacity:1}}
+@keyframes pageArrive{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes heroArrive{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.intro-loader,.intro-loader *{animation:none!important;transition:none!important}.intro-loader{display:none!important}body.page-enter .nav,body.page-enter main,body.page-enter .topbar,body.page-enter .footer,.hero-content .eyebrow,.hero-content h1,.hero-content p,.hero-content .hero-actions,.hero-content .hero-note{animation:none!important;opacity:1;transform:none}}
+
 </style>
 </head>
-<body>
+<body class="page-enter">
+<div class="intro-loader" id="introLoader" aria-label="Aurelia website loading">
+  <div class="loader-inner"><span class="loader-kicker">A considered experience</span><div class="loader-brand">AURELIA<span>.</span></div><span class="loader-caption">Elevated business experiences</span></div>
+</div>
 <div class="topbar"><div class="wrap"><span>THOUGHTFUL STRATEGY. TIMELESS RESULTS.</span><span>MON — FRI · 09:00 — 18:00</span></div></div>
 <header class="nav"><div class="wrap nav-inner"><a class="brand" href="#home">AURELIA<span>.</span></a><button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false">☰</button><nav class="links" id="navLinks"><a href="#home">Home</a><a href="#about">Our Approach</a><a href="#services">Services</a><a href="#work">Selected Work</a><a href="#contact" class="nav-cta">Let's Talk ↗</a></nav></div></header>
 <main>
@@ -130,6 +154,12 @@ body{letter-spacing:.005em}
 <footer class="footer"><div class="wrap footer-row"><a class="brand" href="#home">AURELIA<span>.</span></a><span>© <span id="year"></span> Aurelia Studio. Concept website.</span><div class="footer-links"><a href="#about">About</a><a href="#services">Services</a><a href="#contact">Contact</a></div></div></footer>
 <div class="customizer"><button class="customizer-toggle" id="customToggle">✦ Customize theme</button><div class="custom-panel" id="customPanel"><h3>Make it yours.</h3><p>Choose any colours to match your brand. Changes are saved on this device.</p><div id="colorControls"></div><button class="reset" id="resetTheme">Reset original theme</button></div></div>
 <script>
+
+const introLoader=document.getElementById('introLoader');
+if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  window.addEventListener('load',()=>{setTimeout(()=>{introLoader.classList.add('leaving');setTimeout(()=>introLoader.remove(),950)},1250)},{once:true});
+  setTimeout(()=>{if(introLoader.isConnected){introLoader.classList.add('leaving');setTimeout(()=>introLoader.remove(),950)}},3500);
+}else{introLoader.remove()}
 const menuToggle=document.getElementById('menuToggle'),navLinks=document.getElementById('navLinks');
 menuToggle.addEventListener('click',()=>{const open=navLinks.classList.toggle('open');menuToggle.setAttribute('aria-expanded',String(open));menuToggle.textContent=open?'×':'☰';menuToggle.setAttribute('aria-label',open?'Close menu':'Open menu')});
 navLinks.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{navLinks.classList.remove('open');menuToggle.setAttribute('aria-expanded','false');menuToggle.textContent='☰';menuToggle.setAttribute('aria-label','Open menu')}));
